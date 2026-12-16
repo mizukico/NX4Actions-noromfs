@@ -33,12 +33,16 @@ jobs:
           repository: mianmuhammadse/nxnative
           ref: d158df611bf2f3fa315c4f16585575cdfdb2a1d3
 
-      - name: Checkout standard nxnative version
+      - name: Checkout NX2Apple & sync patched engine
         if: inputs.device == 'iPhone 15 Pro/Pro Max or newer (standard)'
-        uses: actions/checkout@v4
-        with:
-          repository: seedds/nxnative
-          ref: main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/LNPANDY/NX2Apple.git "$RUNNER_TEMP/NX2Apple"
+          python3 "$RUNNER_TEMP/NX2Apple/tools/engine.py" sync
+          shopt -s dotglob
+          mv "$RUNNER_TEMP/NX2Apple/engine/"* "$GITHUB_WORKSPACE/"
+          rm -rf "$RUNNER_TEMP/NX2Apple"
           
       - name: Checkout workflow helper
         uses: actions/checkout@v4
